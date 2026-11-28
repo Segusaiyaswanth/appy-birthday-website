@@ -1,36 +1,79 @@
 document.addEventListener("DOMContentLoaded", () => {
 
+    // ==============================
     // PAGE ELEMENTS
+    // ==============================
+
     const welcomePage = document.getElementById("welcomePage");
     const bottlePage = document.getElementById("bottlePage");
     const letterPage = document.getElementById("letterPage");
 
-    // BUTTONS
+
+    // ==============================
+    // BUTTON ELEMENTS
+    // ==============================
+
     const yesBtn = document.getElementById("yesBtn");
     const noBtn = document.getElementById("noBtn");
     const bottleBtn = document.getElementById("bottleBtn");
 
+
+    // ==============================
     // TEDDY ELEMENTS
+    // ==============================
+
     const teddy = document.querySelector(".teddy-bear");
     const star = document.querySelector(".glowing-star");
 
+
+    // ==============================
     // BOTTLE ELEMENTS
+    // ==============================
+
     const messageBottle = document.getElementById("messageBottle");
     const paperPlane = document.getElementById("paperPlane");
     const bottleCaption = document.getElementById("bottleCaption");
 
+
+    // ==============================
+    // BACKGROUND MUSIC
+    // ==============================
+
+    const bgMusic = document.getElementById("bgMusic");
+
+    let audioStarted = false;
+
+    if (bgMusic) {
+        bgMusic.pause();
+        bgMusic.currentTime = 0;
+        bgMusic.volume = 0.35;
+        bgMusic.muted = true;
+    }
+
+
+    // ==============================
     // CHECK REQUIRED ELEMENTS
+    // ==============================
+
     if (
-        !welcomePage || !bottlePage || !letterPage ||
-        !yesBtn || !noBtn || !bottleBtn ||
-        !messageBottle || !paperPlane
+        !welcomePage ||
+        !bottlePage ||
+        !letterPage ||
+        !yesBtn ||
+        !noBtn ||
+        !bottleBtn ||
+        !messageBottle ||
+        !paperPlane
     ) {
         console.error("Apology website: Required HTML element missing.");
         return;
     }
 
 
+    // ==============================
     // PAGE NAVIGATION
+    // ==============================
+
     function showPage(page) {
 
         if (!page) return;
@@ -45,10 +88,70 @@ document.addEventListener("DOMContentLoaded", () => {
             top: 0,
             behavior: "smooth"
         });
+
     }
 
 
+    // ==============================
+    // PREPARE MUSIC SILENTLY
+    // ==============================
+
+    function prepareMusic() {
+
+        if (!bgMusic) return;
+
+        bgMusic.muted = true;
+        bgMusic.volume = 0.35;
+
+        bgMusic.play()
+            .then(() => {
+                audioStarted = true;
+                console.log("Music prepared successfully.");
+            })
+            .catch(error => {
+                audioStarted = false;
+                console.log("Silent audio preparation failed:", error);
+            });
+
+    }
+
+
+    // ==============================
+    // PLAY MUSIC ON PAGE 3
+    // ==============================
+
+    function startMusic() {
+
+        if (!bgMusic) {
+            console.error("Background music element not found.");
+            return;
+        }
+
+        bgMusic.currentTime = 0;
+        bgMusic.volume = 0.35;
+        bgMusic.muted = false;
+
+        if (audioStarted && !bgMusic.paused) {
+            console.log("Music playing from beginning on Page 3.");
+            return;
+        }
+
+        bgMusic.play()
+            .then(() => {
+                audioStarted = true;
+                console.log("Music started successfully.");
+            })
+            .catch(error => {
+                console.error("Music autoplay blocked:", error);
+            });
+
+    }
+
+
+    // ==============================
     // NO BUTTON MOVEMENT
+    // ==============================
+
     function moveNoButton() {
 
         const maxX = Math.max(
@@ -69,6 +172,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         noBtn.style.top =
             Math.random() * maxY + "px";
+
     }
 
     noBtn.addEventListener("mouseenter", moveNoButton);
@@ -79,7 +183,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
+    // ==============================
     // YES BUTTON - TEDDY ANIMATION
+    // ==============================
+
     yesBtn.addEventListener("click", () => {
 
         if (yesBtn.disabled) return;
@@ -87,7 +194,6 @@ document.addEventListener("DOMContentLoaded", () => {
         yesBtn.disabled = true;
 
         if (teddy) {
-
             teddy.style.animation =
                 "teddyWiggle 0.3s ease-in-out 5";
 
@@ -109,7 +215,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
-    // LETTER REVEAL
+    // ==============================
+    // LETTER REVEAL ANIMATION
+    // ==============================
+
     function revealLetter() {
 
         const letter = document.querySelector(".letter");
@@ -121,15 +230,25 @@ document.addEventListener("DOMContentLoaded", () => {
         void letter.offsetWidth;
 
         letter.classList.add("letter-reveal");
+
     }
 
 
-    // OPEN BOTTLE AND SEND PAPER AIRPLANE
+    // ==============================
+    // OPEN BOTTLE
+    // SEND PAPER AIRPLANE
+    // ==============================
+
     bottleBtn.addEventListener("click", () => {
 
         if (bottleBtn.disabled) return;
 
         bottleBtn.disabled = true;
+
+        // Prepare audio during the user's bottle click.
+        // It remains muted until Page 3 opens.
+
+        prepareMusic();
 
         bottleBtn.textContent =
             "Sending your message... 💌";
@@ -137,11 +256,12 @@ document.addEventListener("DOMContentLoaded", () => {
         messageBottle.classList.add("opening");
 
         if (bottleCaption) {
-
             bottleCaption.textContent =
                 "A little message is on its way to you... ❤️";
-
         }
+
+
+        // PAPER AIRPLANE ANIMATION
 
         setTimeout(() => {
 
@@ -150,15 +270,34 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 400);
 
 
-        // OPEN APOLOGY LETTER
+        // ==============================
+        // OPEN APOLOGY LETTER - PAGE 3
+        // ==============================
+
         setTimeout(() => {
 
             showPage(letterPage);
 
             revealLetter();
 
+            // Start audible music from beginning
+            startMusic();
+
         }, 2600);
 
     });
+
+
+    // ==============================
+    // WEBSITE INITIAL STATE
+    // ==============================
+
+    showPage(welcomePage);
+
+    if (bgMusic) {
+        bgMusic.pause();
+        bgMusic.currentTime = 0;
+        bgMusic.muted = true;
+    }
 
 });
